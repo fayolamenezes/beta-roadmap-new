@@ -182,6 +182,10 @@ function updateHandLength() {
 
 function detachDot(dotObj, i) {
   detached[i] = true;
+  gsap.killTweensOf(dotObj.el);
+  if(dotObj.text) gsap.killTweensOf(dotObj.text); // kill any text tween
+  gsap.set(dotObj.el, {opacity: 0});
+
   const tip = getHandTipPosition(dotObj.angle);
 
   const dotRect = dotObj.el.getBoundingClientRect();
@@ -206,17 +210,21 @@ function detachDot(dotObj, i) {
     duration: 0.8,
     ease: "power2.out",
     onComplete: () => {
-      gsap.set(dotObj.el, {opacity: 1});
+      if (detached[i]) gsap.set(dotObj.el, {opacity: 1});
       piece.remove();
     }
   });
 
   updateHandLength();
-  if (dotObj.text) gsap.to(dotObj.text, {opacity: 1, duration: 0.8});
+  if (dotObj.text) gsap.to(dotObj.text, {opacity: 1, duration: 0.8, overwrite: "auto"});
 }
 
 function reattachDot(dotObj, i) {
   detached[i] = false;
+  gsap.killTweensOf(dotObj.el);
+  if(dotObj.text) gsap.killTweensOf(dotObj.text); // kill any ongoing text tween
+  gsap.set(dotObj.el, {opacity: 0});
+
   const tip = getHandTipPosition(dotObj.angle);
 
   const dotRect = dotObj.el.getBoundingClientRect();
@@ -232,8 +240,7 @@ function reattachDot(dotObj, i) {
   piece.style.top = dotY + "px";
   container.appendChild(piece);
 
-  gsap.set(dotObj.el, {opacity: 0});
-  if (dotObj.text) gsap.to(dotObj.text, {opacity: 0, duration: 0.3});
+  if (dotObj.text) gsap.to(dotObj.text, {opacity: 0, duration: 0.3, overwrite: "auto"});
 
   gsap.to(piece, {
     x: tip.x - dotX,
@@ -254,7 +261,7 @@ const tl = gsap.timeline({
   scrollTrigger: {
     trigger: ".section",
     start: "top top",
-    end: "+=4000",
+    end: "+=2000",
     scrub: true,
     pin: true
   },
